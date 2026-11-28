@@ -98,10 +98,14 @@ the subscription, not on the directory, so it works even where registering apps 
 az identity create -g %RG% -n k12-github-dev -o none
 for /f "delims=" %i in ('az identity show -g %RG% -n k12-github-dev --query clientId -o tsv') do set CLIENT_ID=%i
 for /f "delims=" %i in ('az identity show -g %RG% -n k12-github-dev --query principalId -o tsv') do set DEPLOY_ID=%i
-az identity federated-credential create -g %RG% --identity-name k12-github-dev -n github-env-dev --issuer https://token.actions.githubusercontent.com --subject repo:esireddys/k12:environment:dev --audiences api://AzureADTokenExchange
+az identity federated-credential create -g %RG% --identity-name k12-github-dev -n github-env-dev --issuer https://token.actions.githubusercontent.com --subject repo:esireddys@361350341/k12@1472500436:environment:dev --audiences api://AzureADTokenExchange
 az role assignment create --assignee-object-id %DEPLOY_ID% --assignee-principal-type ServicePrincipal --role Owner --scope /subscriptions/%SUB%/resourceGroups/%RG%
 echo %CLIENT_ID%
 ```
+
+The subject must match what GitHub sends exactly. This repository sends the form with ids
+(`repo:<owner>@<id>/<repo>@<id>:environment:<env>`); if a login ever fails, the Azure login step's log prints the
+`subject claim` to copy.
 
 Owner is limited to this one resource group; it is needed because the Bicep grants the app's identity its access.
 The identity gets its database rights in step 8, so the Deploy workflow can apply migrations.
@@ -114,7 +118,14 @@ for /f "delims=" %i in ('python -c "import secrets; print(secrets.token_hex(32))
 
 ### 6. Put the settings in GitHub
 
-With the GitHub CLI, from `C:\code\k12`:
+With the GitHub CLI, from `C:\code\k12`, **in the same window as steps 1 to 5** (a `%NAME%` only has a value in the
+window where it was set; in a new window GitHub would store the text `%NAME%` itself). Check first:
+
+```bat
+echo %CLIENT_ID% %TENANT% %SUB% %RG% %ADMIN_GROUP%
+```
+
+Every value should be an id or a name, not `%...%`. Then:
 
 ```bat
 gh api -X PUT repos/esireddys/k12/environments/dev
