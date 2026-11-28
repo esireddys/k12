@@ -151,6 +151,7 @@ Optional variables on the environment:
 | `K12_INVITE_ONLY` | `true` | Only owners and `K12_ALLOWED_EMAILS` can sign in. Guests can still practice. Set `false` at launch. |
 | `K12_ALLOWED_EMAILS` | empty | Comma-separated emails of invited families, during private testing |
 | `K12_MIN_REPLICAS` | `0` | `1` keeps the app warm |
+| `K12_SQL_LOCATION` | `centralus` | Region for the database. Some regions refuse new SQL servers on some subscriptions (South Central US does on Visual Studio); if yours does, try `eastus2` or `westus2`. |
 | `K12_SQL_FREE_OFFER` | `true` | Set `false` if this subscription already uses its free SQL database elsewhere |
 
 ### 7. Create the platform
