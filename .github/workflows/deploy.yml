@@ -74,8 +74,10 @@ jobs:
         working-directory: api
         run: |
           dotnet tool restore
+          # dotnet ef reads project metadata before it builds, so the packages must be restored first.
+          dotnet restore src/K12.Api
           dotnet ef migrations bundle --project src/K12.Infrastructure --startup-project src/K12.Api \
-            --configuration Release --self-contained -r linux-x64 -o "$RUNNER_TEMP/efbundle" --force
+            --configuration Release -o "$RUNNER_TEMP/efbundle" --force
 
       - name: Open the SQL firewall for this runner
         env:
