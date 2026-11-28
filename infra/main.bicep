@@ -15,6 +15,9 @@ param env string
 
 param location string = resourceGroup().location
 
+@description('Region for Azure SQL. Some regions stop taking new SQL servers for some subscription types (South Central US did for the Visual Studio one), so it can differ from the rest.')
+param sqlLocation string = location
+
 @description('Who administers the database and uploads content: your Entra sign-in (User), or a group of admins (Group).')
 @allowed(['User', 'Group'])
 param adminPrincipalType string = 'Group'
@@ -98,7 +101,7 @@ module sql 'modules/sql.bicep' = {
   params: {
     serverName: names.sqlServer
     databaseName: names.sqlDatabase
-    location: location
+    location: sqlLocation
     adminName: adminName
     adminObjectId: adminObjectId
     adminPrincipalType: adminPrincipalType

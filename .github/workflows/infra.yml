@@ -46,6 +46,7 @@ jobs:
           ADMIN_NAME: ${{ vars.K12_ADMIN_NAME }}
           ADMIN_ID: ${{ vars.K12_ADMIN_ID }}
           IMPORT_KEY: ${{ secrets.K12_IMPORT_KEY }}
+          SQL_LOCATION: ${{ vars.K12_SQL_LOCATION || 'centralus' }}
           SQL_FREE_OFFER: ${{ vars.K12_SQL_FREE_OFFER || 'true' }}
           WHAT_IF: ${{ inputs.what-if }}
         run: |
@@ -53,7 +54,7 @@ jobs:
           action=create; [ "$WHAT_IF" = "true" ] && action=what-if
           az deployment group $action -g "$RG" -n k12-platform -f infra/main.bicep \
             -p env="$ENV_NAME" adminPrincipalType="$ADMIN_TYPE" adminName="$ADMIN_NAME" adminObjectId="$ADMIN_ID" \
-               importKey="$IMPORT_KEY" sqlUseFreeLimit="$SQL_FREE_OFFER"
+               importKey="$IMPORT_KEY" sqlUseFreeLimit="$SQL_FREE_OFFER" sqlLocation="$SQL_LOCATION"
 
       - name: Summary
         if: ${{ !inputs.what-if }}
